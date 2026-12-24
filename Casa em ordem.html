@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Casa em ordem</title>
+<meta name="claude:search" content="Aplicativo de organização da casa em português, com linha do tempo das 6h às 20h e blocos de tarefas por área. A pessoa marca, adiciona ou apaga tarefas e vê uma casinha se encher conforme avança. Checklist diário de faxina.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e9f0fb;--card:#fff;--ink:#17244a;--soft:#586489;--line:#cbd6ee;--sun:#ffc83d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101830;--card:#1a2444;--ink:#eef2ff;--soft:#a9b4d8;--line:#31406b}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101830;--card:#1a2444;--ink:#eef2ff;--soft:#a9b4d8;--line:#31406b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:24px 16px 40px}
+h1,h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;line-height:1.1}
+h1{font-size:2.4rem;font-weight:800}h2{font-size:1.35rem}
+header{display:flex;align-items:center;gap:16px;justify-content:space-between}
+header p{margin:8px 0 0;color:var(--soft)}
+svg{width:104px;flex:none}
+nav{display:grid;grid-template-columns:repeat(6,1fr);margin:24px 0 16px;position:relative}
+nav::before{content:"";position:absolute;left:8%;right:8%;top:21px;height:4px;background:var(--line)}
+nav button{position:relative;background:none;border:0;color:var(--soft);font:600 .8rem Figtree,sans-serif;cursor:pointer;padding:0}
+nav b{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 6px;border-radius:50%;background:var(--card);border:3px solid var(--line);color:var(--ink);font-size:1rem}
+nav .on b{border-color:var(--c);background:var(--c);color:#fff}
+nav .ok b{border-color:var(--c)}
+section{background:var(--card);border-radius:24px;padding:20px;border-top:10px solid var(--c)}
+.sub{color:var(--soft);margin:4px 0 12px}
+ul{list-style:none;padding:0;margin:0}
+li{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+label{display:flex;gap:12px;align-items:center;flex:1;padding:13px 0;cursor:pointer}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--c);flex:none}
+:checked+span{text-decoration:line-through;color:var(--soft)}
+.x{background:none;border:0;color:var(--soft);font-size:1.3rem;cursor:pointer;padding:6px}
+.add{display:flex;gap:8px;margin-top:14px}
+.add input{flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.add button{border:0;border-radius:12px;padding:0 18px;background:var(--ink);color:var(--bg);font:600 1rem Figtree,sans-serif;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.dia{margin-top:24px;--c:#3b82f6}
+.dia h2,.comodos{margin-bottom:6px}.comodos{margin-top:28px}
+.dia label{display:block;border-bottom:1px solid var(--line)}
+.dia label div{display:flex;gap:10px;align-items:center}
+.dia small{margin-left:auto;color:var(--soft);white-space:nowrap}
+.trilho{display:block;position:relative;height:10px;margin-top:8px;border-radius:5px;background:var(--bg)}
+.trilho i{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--b)}
+main{max-width:760px}
+#blocos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+#blocos section{padding:12px;border-radius:18px;border-top-width:8px;overflow-wrap:anywhere}
+#blocos h2{font-size:1.05rem}#blocos .sub{margin:4px 0;font-weight:600}
+#blocos label{gap:8px;padding:9px 0;font-size:.92rem}#blocos .x{padding:2px}
+#blocos .add{flex-direction:column;gap:6px}#blocos .add input{flex:none;width:100%;padding:8px}#blocos .add button{padding:8px}
+#aba{display:grid;place-items:center;width:46px;height:46px;margin-bottom:14px;padding:0;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+#aba svg{width:28px}
+#aba[aria-expanded=true]{background:var(--ink);color:var(--bg)}
+[hidden]{display:none!important}
+.dia{padding:20px 14px 16px 0;overflow:hidden}.dia>h2,.dia>.sub{padding-left:16px}
+.palco{display:flex;gap:10px;align-items:center}
+.disco{width:46%;max-width:220px;height:auto;touch-action:none;cursor:grab;user-select:none}
+.prato{fill:var(--bg);stroke:var(--line);stroke-width:3}.miolo{fill:var(--ink)}.seta{fill:var(--sun)}
+.marca{transform-origin:0 170px;transition:transform .35s,opacity .35s;fill:var(--soft);font-size:15px}
+.marca.sel{fill:var(--ink);font-weight:700;font-size:19px}
+.palco>div{flex:1;min-width:0}.palco label{display:flex;border-left:6px solid;padding:8px 0 8px 8px}
+.palco label div{display:block}.palco small{display:block;margin:0}
+.ctr{display:flex;gap:8px;padding-left:16px;margin-top:10px}
+.ctr button{flex:1;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 .95rem Figtree,sans-serif;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.marca{transition:none}}
+html:root:root{color-scheme:dark;--bg:#07060d;--card:#12101f;--ink:#f3f0ff;--soft:#a7a0c8;--line:#2e2850;--sun:#c026ff}
+main{max-width:900px}
+h1{text-shadow:0 0 18px #a855f7}
+#blocos section,#tempo{border:1px solid var(--c);border-top-width:6px;box-shadow:0 0 14px -4px var(--c)}
+.add button{background:#7c3aed;color:#fff}
+#fill{filter:drop-shadow(0 0 4px #c026ff)}
+#aba{position:fixed;z-index:30;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;margin:0;border-color:#a855f7;box-shadow:0 0 12px #a855f7}
+#aba[aria-expanded=true]{background:#7c3aed;color:#fff}
+header{margin-top:48px}
+#tempo{--c:#a855f7;position:fixed;z-index:20;left:0;bottom:0;width:100%;height:50vh;margin:0;overflow:auto;border-radius:24px 24px 0 0;padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 12px) 0}
+#tempo>.sub{display:none}
+.prato{stroke:#a855f7;filter:drop-shadow(0 0 5px #a855f7)}.miolo{fill:#1d1638}.seta{fill:#ff3b5c}
+.marca.sel{fill:#38bdf8}
+.disco{width:auto;height:32vh;max-width:45%}
+body.painel{padding-bottom:52vh}
+@media(min-width:800px){
+#tempo{top:0;width:50%;height:100%;border-radius:0 24px 24px 0;padding-top:70px}
+#tempo>.sub{display:block}
+.disco{width:46%;height:auto;max-width:240px}
+body.painel{padding-bottom:0}
+body.painel main{margin:0 0 0 50%;max-width:50%}
+}
+</style>
+</head>
+<body>
+<main>
+<button id="aba" aria-label="Abrir linha do tempo" aria-expanded="false" aria-controls="tempo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 16H24" stroke="currentColor" stroke-width="3"/><circle cx="6" cy="16" r="4" fill="currentColor"/><circle cx="26" cy="16" r="4" fill="currentColor"/></svg></button>
+<header>
+<div><h1>Casa em ordem</h1><p id="resumo"></p></div>
+<svg viewBox="0 0 100 100" role="img" aria-label="Progresso da casa">
+<defs><clipPath id="h"><path d="M50 6 96 46H84V94H16V46H4Z"/></clipPath></defs>
+<path d="M50 6 96 46H84V94H16V46H4Z" fill="var(--card)"/>
+<rect id="fill" x="0" width="100" y="94" height="0" fill="var(--sun)" clip-path="url(#h)"/>
+<path d="M50 6 96 46H84V94H16V46H4Z" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
+<text id="pct" x="50" y="68" text-anchor="middle" font-size="20" font-weight="800" fill="var(--ink)"></text>
+</svg>
+</header>
+<section class="dia" id="tempo" hidden><h2>Linha do tempo de hoje</h2><p class="sub">Arraste o disco para cima ou para baixo</p><div id="rotina"></div></section>
+<h2 class="comodos">Blocos de tarefas</h2>
+<div id="blocos"></div>
+</main>
+<script>
+const base=[
+["Quartos","#a855f7",["Arrumar as camas","Passar pano na mesa do computador","Passar pano nos guarda-roupas","Lavar as hélices do ventilador"]],
+["Chão","#38bdf8",["Varrer dos quartos até a sala e cozinha","Passar pano dos quartos até a sala e cozinha"]],
+["Lavar roupa","#3b82f6",["Lavar","Estender","Dobrar","Guardar"]],
+["Nozinha","#ff3b5c",["Catar os brinquedos","Catar as roupas","Catar os sapatos"]],
+["Louça","#22d3ee",["Lavar e secar a louça do dia inteiro","Limpar o balcão","Limpar o fogão","Passar pano no armário","Passar pano na geladeira"]],
+["Mesa e armários","#c084fc",["Passar pano na mesa","Passar pano nas prateleiras","Organizar o armário de panelas e potes"]],
+["Quintal","#6366f1",["Jogar o lixo fora","Varrer o quintal","Lavar o quintal","Arrumar as ferramentas do balde e da caixa"]],
+["Banheiro","#0ea5e9",["Lavar o banheiro","Secar","Passar pano na pia","Passar pano no armário","Tirar o lixo e repor"]],
+["Outros","#f43f5e",["Limpar a geladeira"]]];
+const hj=new Date().toDateString();
+let dados=base.map(d=>d[2].map(t=>({t,f:false})));
+try{const s=JSON.parse(localStorage.getItem("blocos"));if(s&&s.d&&s.v.length===base.length){dados=s.v;if(s.d!==hj)dados.flat().forEach(x=>x.f=false)}}catch(e){}
+const $=id=>document.getElementById(id);
+function el(tag,txt){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;return e}
+function salvar(){try{localStorage.setItem("blocos",JSON.stringify({d:hj,v:dados}))}catch(e){}desenhar()}
+function desenhar(){
+const todas=dados.flat(),n=todas.filter(x=>x.f).length,p=todas.length?Math.round(n/todas.length*100):0;
+$("resumo").textContent=n+" de "+todas.length+" tarefas feitas";
+$("pct").textContent=p+"%";$("fill").setAttribute("y",94-p*.88);$("fill").setAttribute("height",p*.88);
+$("blocos").replaceChildren(...base.map((d,k)=>{
+const sec=el("section"),ul=el("ul"),add=el("div"),inp=el("input"),mais=el("button","Adicionar");
+sec.style.setProperty("--c",d[1]);
+ul.append(...dados[k].map((x,i)=>{
+const li=el("li"),l=el("label"),c=el("input"),r=el("button","×");
+c.type="checkbox";c.checked=x.f;c.onchange=()=>{x.f=c.checked;salvar()};
+l.append(c,el("span",x.t));r.className="x";r.setAttribute("aria-label","Apagar "+x.t);
+r.onclick=()=>{dados[k].splice(i,1);salvar()};li.append(l,r);return li}));
+inp.placeholder="Nova tarefa";inp.setAttribute("aria-label","Nova tarefa em "+d[0]);
+const nova=()=>{const t=inp.value.trim();if(t){dados[k].push({t,f:false});salvar()}};
+mais.onclick=nova;inp.onkeydown=e=>{if(e.key==="Enter")nova()};
+add.className="add";add.append(inp,mais);const quem=el("p",["João","Vitor","Vitor","Nozinha","Maria","Maria","João","João","Maria"][k]);quem.className="sub";
+sec.append(el("h2",(k+1)+". "+d[0]),quem,ul,add);return sec}));
+}
+desenhar();
+$("aba").onclick=()=>{
+const abrir=$("tempo").hidden;
+$("tempo").hidden=!abrir;document.body.classList.toggle("painel",abrir);
+$("aba").setAttribute("aria-expanded",abrir);$("aba").setAttribute("aria-label",abrir?"Voltar aos blocos":"Abrir linha do tempo")};
+const rot=[[6,7,"Café da manhã","#38bdf8"],[7,20,"Limpar a casa","#6366f1"],[10,18,"Lavar roupa: Vitor","#3b82f6"],[11,12,"Cuidar da Elena: João","#ff3b5c"],[12,13,"Banho nas pequenas","#22d3ee"],[13,14,"Fazer a comida","#c084fc"],[13,14,"Cuidar da Elena: Maria","#ff3b5c"],[18,20,"Cuidar da Elena: Vitor","#ff3b5c"]];
+const hoje=new Date().toDateString();let feitos=[];
+try{const s=JSON.parse(localStorage.getItem("rotina"));if(s&&s.d===hoje)feitos=s.f}catch(e){}
+const palco=el("div"),info=el("div"),ctr=el("div");palco.className="palco";ctr.className="ctr";
+const NS="http://www.w3.org/2000/svg";
+function sv(tag,at,txt){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(txt)e.textContent=txt;return e}
+const disco=sv("svg",{viewBox:"0 0 170 340",class:"disco",role:"slider",tabindex:0,"aria-label":"Hora","aria-valuemin":6,"aria-valuemax":20});
+disco.append(sv("circle",{cx:0,cy:170,r:160,class:"prato"}),sv("path",{d:"M168 170l-0 0",class:"pt"}));
+const marcas=[];for(let h=6;h<=20;h++){const g=sv("g",{class:"marca"});g.append(sv("circle",{cx:146,cy:170,r:4}),sv("text",{x:112,y:175,"text-anchor":"middle"},h+":00"));disco.append(g);marcas.push(g)}
+disco.append(sv("path",{d:"M170 158L152 170L170 182Z",class:"seta"}),sv("circle",{cx:0,cy:170,r:54,class:"miolo"}));
+let hora=Math.min(20,Math.max(6,new Date().getHours()));
+function girar(h){
+hora=Math.min(20,Math.max(6,h));
+marcas.forEach((g,i)=>{const a=(i+6-hora)*22;g.style.transform="rotate("+a+"deg)";g.style.opacity=Math.abs(a)>80?0:1;g.classList.toggle("sel",a===0)});
+disco.setAttribute("aria-valuenow",hora);
+const agora=rot.map((r,i)=>[r,i]).filter(([r])=>hora>=r[0]&&(hora<r[1]||hora===20&&r[1]===20));
+info.replaceChildren(el("h2",hora+":00"),...agora.map(([r,i])=>{
+const l=el("label"),c=el("input"),t=el("span",r[2]),m=el("small",r[0]+"h às "+r[1]+"h"),d=el("div");
+c.type="checkbox";c.checked=!!feitos[i];c.onchange=()=>{feitos[i]=c.checked;try{localStorage.setItem("rotina",JSON.stringify({d:hoje,f:feitos}))}catch(e){}};
+d.append(t,m);l.style.borderLeftColor=r[3];l.append(c,d);return l}))}
+let y0=null;
+disco.onpointerdown=e=>{y0=e.clientY;disco.setPointerCapture(e.pointerId)};
+disco.onpointermove=e=>{if(y0===null)return;const d=y0-e.clientY;if(Math.abs(d)>28){girar(hora+Math.sign(d));y0=e.clientY}};
+disco.onpointerup=disco.onpointercancel=()=>y0=null;
+disco.onwheel=e=>{e.preventDefault();girar(hora+Math.sign(e.deltaY))};
+disco.onkeydown=e=>{const k={ArrowUp:-1,ArrowDown:1}[e.key];if(k){e.preventDefault();girar(hora+k)}};
+[["▲ Antes",-1],["▼ Depois",1]].forEach(([n,k])=>{const b=el("button",n);b.onclick=()=>girar(hora+k);ctr.append(b)});
+palco.append(disco,info);$("rotina").append(palco,ctr);girar(hora);
+</script>
+</body>
+</html>
